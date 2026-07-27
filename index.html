@@ -1,0 +1,760 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Akhil Sharma | Modern Developer Portfolio</title>
+    <meta name="description" content="Portfolio of Akhil Sharma, a BCA Student, Web Developer, AI Enthusiast, and Cyber Security Learner.">
+    
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;700;900&family=Share+Tech+Mono&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+    
+    <!-- FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- GSAP -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+    
+    <!-- VanillaTilt 3D -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/vanilla-tilt/1.8.0/vanilla-tilt.min.js"></script>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        bgDark: '#030303', // Jet black
+                        primary: '#00f0ff', // Neon Cyan
+                        secondary: '#ff003c', // Hot Magenta
+                        tertiary: '#39ff14', // Acid Green
+                        textMain: '#e0e0e0', // Light gray
+                        softGray: '#888888',
+                        glass: 'rgba(0, 240, 255, 0.05)',
+                        glassBorder: 'rgba(0, 240, 255, 0.15)',
+                    },
+                    fontFamily: {
+                        heading: ['Orbitron', 'sans-serif'],
+                        body: ['Share Tech Mono', 'monospace'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    boxShadow: {
+                        'glow-primary': '0 0 15px rgba(0, 240, 255, 0.6), 0 0 30px rgba(0, 240, 255, 0.3)',
+                        'glow-secondary': '0 0 15px rgba(255, 0, 60, 0.6), 0 0 30px rgba(255, 0, 60, 0.3)',
+                        'glow-tertiary': '0 0 15px rgba(57, 255, 20, 0.6)',
+                        'glass': '0 8px 32px 0 rgba(0, 0, 0, 0.8)'
+                    },
+                    animation: {
+                        'float': 'float 6s ease-in-out infinite',
+                        'pulse-fast': 'pulse 1.5s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                        'glitch': 'glitch 1s linear infinite',
+                    },
+                    keyframes: {
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0)' },
+                            '50%': { transform: 'translateY(-15px)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="bg-bgDark text-textMain font-body overflow-x-hidden antialiased selection:bg-secondary selection:text-white" style="overflow: hidden;"> <!-- Overflow hidden initially for preloader -->
+
+    <div class="crt-flicker"></div>
+    <div class="mouse-flashlight"></div>
+
+    <!-- Custom Cursor -->
+    <div id="cursor" class="hidden md:block fixed w-2 h-2 bg-primary rounded-full pointer-events-none z-[10000] mix-blend-screen transform -translate-x-1/2 -translate-y-1/2 pointer-events-none shadow-[0_0_10px_rgba(0,240,255,1)]"></div>
+    <div id="cursor-follower" class="hidden md:block fixed w-10 h-10 border border-primary/50 bg-primary/10 backdrop-blur-[2px] rounded-full pointer-events-none z-[9999] transform -translate-x-1/2 -translate-y-1/2 transition-transform duration-300 ease-out"></div>
+
+    <!-- Cinematic GSAP Preloader -->
+    <div id="preloader" class="fixed inset-0 bg-[#030303] z-[10010] flex flex-col items-center justify-center">
+        <div class="relative w-32 h-32 flex items-center justify-center mb-8">
+            <div class="absolute inset-0 border-[2px] border-primary border-t-transparent rounded-full animate-[spin_1.5s_linear_infinite]"></div>
+            <div class="absolute inset-2 border-[2px] border-secondary border-b-transparent rounded-full animate-[spin_2s_linear_infinite_reverse]"></div>
+            <i class="fa-solid fa-microchip text-3xl text-primary drop-shadow-[0_0_10px_rgba(0,240,255,0.8)] animate-pulse"></i>
+        </div>
+        <div class="font-mono text-white text-lg font-bold tracking-[0.3em] uppercase" id="loader-text">Loading_Core_Assets_</div>
+        <div class="w-64 h-[2px] bg-white/10 mt-6 relative overflow-hidden">
+            <div id="loader-bar" class="absolute top-0 left-0 h-full bg-gradient-to-r from-primary to-secondary w-0"></div>
+        </div>
+    </div>
+
+    <!-- Cyberpunk Floor Grid Background -->
+    <div class="cyber-grid"></div>
+
+    <!-- Cinematic Tech Video Background -->
+    <div class="fixed top-0 left-0 w-full h-full -z-10 pointer-events-none opacity-40">
+        <video autoplay loop muted playsinline class="w-full h-full object-cover mix-blend-screen overflow-hidden filter brightness-75">
+            <source src="https://assets.mixkit.co/videos/preview/mixkit-abstract-technology-connection-lines-loop-2187-large.mp4" type="video/mp4">
+        </video>
+    </div>
+    
+    <!-- 3D Canvas Background (Fallback/Additive) -->
+    <div id="canvas-container" class="fixed top-0 left-0 w-full h-full -z-10 pointer-events-none opacity-30"></div>
+
+    <!-- Navigation -->
+    <nav class="fixed top-0 left-0 w-full z-50 transition-all duration-300 backdrop-blur-md border-b-2 border-primary bg-bgDark/80 shadow-glow-primary clip-edges-reverse rounded-none mt-2 mx-auto max-w-[98%]">
+        <div class="max-w-7xl mx-auto px-6 py-4 flex justify-between items-center relative">
+            
+            <!-- Deco lines for Navigation -->
+            <div class="absolute bottom-0 left-0 w-full h-[1px] bg-gradient-to-r from-transparent via-secondary to-transparent"></div>
+            
+            <a href="#" class="text-2xl font-heading font-black text-white tracking-widest flex items-center gap-2 glitch-hover text-shadow-glow">
+                <span class="text-primary">Akhil</span><span class="text-secondary">Sharma</span>
+            </a>
+            
+            <div class="hidden md:flex gap-8 items-center text-sm font-bold font-heading">
+                <a href="#home" class="nav-link hover:text-primary hover:text-shadow-glow transition-all">Home</a>
+                <a href="#about" class="nav-link hover:text-secondary hover:text-shadow-glow transition-all">About</a>
+                <a href="#skills" class="nav-link hover:text-tertiary hover:text-shadow-glow transition-all">Skills</a>
+                <a href="#projects" class="nav-link hover:text-primary hover:text-shadow-glow transition-all">Projects</a>
+                <a href="#contact" class="px-5 py-2 clip-edges bg-secondary text-white hover:bg-white hover:text-bgDark transition-all shadow-glow-secondary font-black">Contact Me</a>
+            </div>
+            
+            <!-- Mobile Menu Btn -->
+            <button class="md:hidden text-primary text-2xl hover:text-secondary transition-colors" id="mobile-menu-btn">
+                <i class="fa-solid fa-bars-staggered"></i>
+            </button>
+        </div>
+    </nav>
+
+    <!-- 1 HERO SECTION -->
+    <section id="home" class="min-h-screen relative flex items-center justify-center pt-20 overflow-hidden">
+        <!-- Floating Elements -->
+        <div class="absolute w-full h-full pointer-events-none p-10 hidden md:block z-0">
+            <div class="absolute top-1/4 left-10 text-primary opacity-40 animate-float text-4xl drop-shadow-[0_0_10px_rgba(0,240,255,0.8)]"><i class="fa-solid fa-code"></i></div>
+            <div class="absolute bottom-1/4 right-20 text-secondary opacity-40 animate-float text-5xl drop-shadow-[0_0_10px_rgba(255,0,60,0.8)]" style="animation-delay: 1s;"><i class="fa-brands fa-python"></i></div>
+            <div class="absolute top-1/3 right-1/4 text-tertiary opacity-30 animate-float text-3xl drop-shadow-[0_0_10px_rgba(57,255,20,0.8)]" style="animation-delay: 2s;"><i class="fa-solid fa-microchip"></i></div>
+        </div>
+        
+        <div class="max-w-7xl mx-auto px-6 grid grid-cols-1 lg:grid-cols-2 gap-12 items-center relative z-10 w-full">
+            <div class="hero-content space-y-6">
+                <div class="hero-stagger inline-block py-1 px-3 bg-primary/10 border-l-4 border-primary text-primary text-sm font-mono mb-4 animate-fade-in-up font-bold tracking-widest uppercase">
+                    <span class="mr-2 animate-pulse-fast inline-block">●</span> Available for Work
+                </div>
+                
+                <h1 class="hero-stagger text-5xl md:text-7xl font-heading font-black leading-tight relative inline-block">
+                    <span class="text-white glitch-hover">Akhil Sharma</span><br/>
+                    <span class="text-transparent bg-clip-text bg-gradient-to-r from-primary to-secondary drop-shadow-[0_0_10px_rgba(0,240,255,0.5)]">Web Developer</span>
+                </h1>
+                
+                <div class="hero-stagger h-8 md:h-10 bg-black/50 border border-glassBorder p-2 inline-flex items-center">
+                    <h2 class="text-xl md:text-2xl font-mono text-textMain typing-text-container">
+                        <span id="typing-text" class="text-white"></span><span class="cursor animate-pulse text-primary font-bold">_</span>
+                    </h2>
+                </div>
+                
+                <p class="hero-stagger text-softGray max-w-lg text-lg leading-relaxed mt-4 font-body border-l-2 border-glassBorder pl-4 bg-gradient-to-r from-white/5 to-transparent">
+                    I build modern, interactive websites, explore AI tools, and learn cybersecurity. Welcome to my portfolio.
+                </p>
+                
+                <div class="hero-stagger flex flex-wrap gap-4 pt-6 font-heading">
+                    <a href="#projects" class="hero-btn magnetic-btn clip-edges px-8 py-3 bg-primary text-bgDark font-black transition-all hover:bg-white hover:shadow-glow-primary uppercase tracking-wider relative overflow-hidden group">
+                        <span class="relative z-10 pointer-events-none">View Projects</span>
+                        <div class="absolute inset-0 w-full h-full bg-white opacity-0 group-hover:opacity-20 translate-x-[-100%] group-hover:translate-x-[100%] transition-transform duration-500 pointer-events-none"></div>
+                    </a>
+                    <a href="#contact" class="hero-btn magnetic-btn clip-edges px-8 py-3 border-2 border-secondary text-secondary font-black transition-all hover:bg-secondary hover:text-white hover:shadow-glow-secondary uppercase tracking-wider bg-black/50 backdrop-blur-sm">
+                        <span class="pointer-events-none">Contact Me</span>
+                    </a>
+                </div>
+                
+                <!-- Quick Stats -->
+                <div class="flex gap-8 pt-8 mt-8 border-t border-glassBorder font-mono uppercase text-xs tracking-widest">
+                    <div class="group">
+                        <div class="text-2xl font-bold text-primary group-hover:text-white transition-colors">BCA</div>
+                        <div class="text-softGray">Edu_Protocol</div>
+                    </div>
+                    <div class="group">
+                        <div class="text-2xl font-bold text-secondary group-hover:text-white transition-colors">10+</div>
+                        <div class="text-softGray">Deployed_Apps</div>
+                    </div>
+                    <div class="group">
+                        <div class="text-2xl font-bold text-tertiary group-hover:text-white transition-colors">IND</div>
+                        <div class="text-softGray">Geo_Location</div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="hidden lg:block relative h-[500px] w-full parallax-element">
+                <!-- Terminal Window Animation UI -->
+                <div class="terminal-window w-[500px] h-[350px] bg-[#000000] clip-edges border-[1px] border-tertiary/30 overflow-hidden shadow-glow-tertiary absolute top-10 right-0 z-20 transform hover:scale-105 transition-transform duration-500" data-tilt data-tilt-max="10" data-tilt-speed="400" data-tilt-glare="true" data-tilt-max-glare="0.2">
+                    <div class="window-header h-8 bg-tertiary/10 flex items-center px-4 gap-2 border-b border-tertiary/30 font-heading font-bold text-tertiary uppercase text-[10px] tracking-widest w-full justify-between">
+                        <span>Console</span>
+                        <div class="flex gap-1">
+                            <div class="w-3 h-3 bg-tertiary/50"></div>
+                            <div class="w-3 h-3 bg-tertiary/50"></div>
+                            <div class="w-3 h-3 bg-tertiary/80"></div>
+                        </div>
+                    </div>
+                    <div class="p-6 font-mono text-sm">
+                        <div class="text-tertiary mb-2">> load_profile.exe</div>
+                        <div class="text-gray-400 mb-4">[SYSTEM] Akhil Sharma Profile Loaded<br>
+                        [STATUS] <span class="text-tertiary animate-pulse">Online</span> | Ready to Build<br>
+                        [FOCUS] Web Development & Design<br>
+                        [MEM] Creativity Capacity: 100%</div>
+                        
+                        <div class="text-tertiary mb-2">> run skills</div>
+                        <div class="text-primary opacity-0 animate-[fadeIn_0.5s_ease_1s_forwards]">[OK] HTML/CSS/JS loaded</div>
+                        <div class="text-primary opacity-0 animate-[fadeIn_0.5s_ease_1.5s_forwards]">[OK] Modern Frameworks initialized</div>
+                        <div class="text-secondary opacity-0 animate-[fadeIn_0.5s_ease_2s_forwards]">[OK] Design Patterns Online</div>
+                        <div class="text-tertiary mt-2 opacity-0 animate-[fadeIn_0.5s_ease_2.5s_forwards]">> <span class="animate-pulse font-bold bg-tertiary text-black px-1">_</span></div>
+                    </div>
+                </div>
+                
+                <!-- Code Snippet Decor -->
+                <div class="absolute -bottom-10 -left-10 bg-black/80 backdrop-blur-md p-5 clip-edges-reverse border border-secondary/30 w-[300px] shadow-glow-secondary z-30 animate-float" style="animation-delay: 1.5s;">
+                    <div class="flex justify-between items-center border-b border-secondary/30 pb-2 mb-2 font-mono text-[10px] text-secondary uppercase tracking-widest">
+                        <span>auth.py</span>
+                        <i class="fa-solid fa-lock text-secondary"></i>
+                    </div>
+                    <pre class="text-xs font-mono text-softGray leading-relaxed"><code class="text-secondary">class</code> <code class="text-white">NeuralLink</code> {
+  <code class="text-primary">constructor</code>() {
+    <code class="text-secondary">this</code>.id = <code class="text-tertiary">'AKHIL_01'</code>;
+    <code class="text-secondary">this</code>.type = <code class="text-tertiary">'CYBER_DEV'</code>;
+  }
+  <code class="text-primary">executeProtocol</code>() {
+    <code class="text-secondary">return</code> <code class="text-tertiary">Access Granted...</code>;
+  }
+}</code></pre>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 2 ABOUT SECTION -->
+    <section id="about" class="py-24 relative z-10 w-full overflow-hidden">
+        <div class="max-w-7xl mx-auto px-6">
+            <div class="flex flex-col md:flex-row gap-16 items-center">
+                <div class="w-full md:w-1/2 relative section-reveal">
+                    <div class="absolute -inset-4 bg-gradient-to-tr from-primary/10 to-transparent blur-xl filter -z-10"></div>
+                    <div class="relative overflow-hidden bg-black border border-primary/40 p-1 clip-edges shadow-glow-primary group">
+                        <!-- Abstract illustration representing Dev/AI/Security -->
+                        <div class="w-full h-[400px] bg-[#050505] overflow-hidden relative clip-edges">
+                            <div class="absolute inset-0 bg-gradient-to-br from-primary/10 to-transparent z-10"></div>
+                            
+                            <!-- Dynamic grid background -->
+                            <div class="absolute inset-0 opacity-20 bg-[url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0MCIgaGVpZ2h0PSI0MCI+CjxwYXRoIGQ9Ik0wIDBoNDB2NDBIMHoiIGZpbGw9Im5vbmUiLz4KPHBhdGggZD0iTTAgMTBoNDBNMTAgMHY0ME0wIDIwaDQwTTIwIDB2NDBNMCAzMGg0ME0zMCAwdjQwIiBzdHJva2U9IiMwMGYwZmYiIHN0cm9rZS13aWR0aD0iMSIgb3BhY2l0eT0iLjIiLz4KPC9zdmc+')]"></div>
+                            
+                            <div class="absolute inset-0 flex items-center justify-center p-8">
+                                <div class="relative w-full h-full flex items-center justify-center">
+                                    <div class="w-48 h-48 border-[2px] border-primary/50 absolute animate-[spin_10s_linear_infinite] clip-edges font-mono text-[8px] text-primary/50 p-2 text-center">BIOMETRICS_VERIFIED</div>
+                                    <div class="w-64 h-64 border-[1px] border-secondary/30 absolute border-dashed animate-[spin_15s_linear_infinite_reverse]"></div>
+                                    <i class="fa-solid fa-code text-6xl text-primary absolute transform -translate-x-12 -translate-y-12 drop-shadow-[0_0_15px_rgba(0,240,255,0.8)] filter group-hover:scale-110 transition-transform"></i>
+                                    <i class="fa-solid fa-brain text-5xl text-secondary absolute transform translate-x-16 -translate-y-8 drop-shadow-[0_0_15px_rgba(255,0,60,0.8)] filter group-hover:scale-110 transition-transform delay-75"></i>
+                                    <i class="fa-solid fa-user-shield text-5xl text-tertiary absolute transform translate-y-16 drop-shadow-[0_0_15px_rgba(57,255,20,0.8)] filter group-hover:scale-110 transition-transform delay-150"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="w-full md:w-1/2 space-y-6 section-reveal">
+                    <div class="flex items-center gap-4">
+                        <div class="h-[2px] w-12 bg-primary"></div>
+                        <h2 class="text-primary font-mono tracking-widest text-sm uppercase">Who Am I</h2>
+                    </div>
+                    <h3 class="text-4xl md:text-5xl font-heading font-black glitch-hover text-shadow-glow">About Me</h3>
+                    
+                    <div class="space-y-4 text-softGray font-body leading-relaxed text-sm md:text-base bg-black/50 p-6 border-l-2 border-primary clip-edges-reverse shadow-[inset_0_0_20px_rgba(0,0,0,0.8)]" data-tilt data-tilt-max="2" data-tilt-speed="400">
+                        <p>
+                            Hi, I'm <strong class="text-white text-primary drop-shadow-[0_0_5px_rgba(0,240,255,0.8)]">Akhil Sharma</strong>, a BCA student at MIET College with a passion for building on the web.
+                        </p>
+                        <p>
+                            I specialize in creating beautiful front-end designs, exploring AI tools, and learning cybersecurity fundamentals to keep applications safe. I'm constantly learning new technologies to improve my skills.
+                        </p>
+                        <p>
+                            My goal is to build modern, interactive, and secure web experiences that users love.
+                        </p>
+                    </div>
+                    
+                    <div class="pt-6 grid grid-cols-2 gap-4 font-mono text-xs uppercase">
+                        <div class="bg-black p-4 clip-edges border border-primary/30 hover:border-primary transition-colors shadow-glow-primary group" data-tilt data-tilt-max="15" data-tilt-glare="true" data-tilt-max-glare="0.2">
+                            <i class="fa-solid fa-graduation-cap text-2xl text-primary mb-2 group-hover:animate-pulse"></i>
+                            <h4 class="text-white font-bold tracking-widest">Education</h4>
+                            <p class="text-softGray mt-1">BCA, MIET College</p>
+                        </div>
+                        <div class="bg-black p-4 clip-edges border border-secondary/30 hover:border-secondary transition-colors shadow-glow-secondary group" data-tilt data-tilt-max="15" data-tilt-glare="true" data-tilt-max-glare="0.2">
+                            <i class="fa-solid fa-location-dot text-2xl text-secondary mb-2 group-hover:animate-pulse"></i>
+                            <h4 class="text-white font-bold tracking-widest">Location</h4>
+                            <p class="text-softGray mt-1">India based</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 3 SKILLS SECTION -->
+    <section id="skills" class="py-24 relative z-10 w-full bg-gradient-to-b from-black via-[#030303] to-black">
+        <div class="absolute right-[10%] top-1/4 w-96 h-96 bg-primary/5 blur-[100px] rounded-full pointer-events-none filter"></div>
+        <div class="absolute left-[5%] bottom-1/4 w-80 h-80 bg-secondary/5 blur-[100px] rounded-full pointer-events-none filter"></div>
+        
+        <div class="max-w-7xl mx-auto px-6 relative z-10">
+            <div class="text-center max-w-2xl mx-auto mb-20 section-reveal">
+                <h2 class="text-secondary font-mono tracking-widest text-sm uppercase mb-4 flex items-center justify-center gap-4">
+                    <span class="h-[1px] w-8 bg-secondary"></span>
+                    My Expertise
+                    <span class="h-[1px] w-8 bg-secondary"></span>
+                </h2>
+                <h3 class="text-4xl md:text-5xl font-heading font-black mb-6 uppercase text-shadow-glow">Tech Skills</h3>
+                <p class="text-softGray font-mono text-sm leading-relaxed border border-glassBorder p-4 bg-black/40 clip-edges-reverse inline-block" data-tilt data-tilt-scale="1.05">The tools and technologies I use to bring ideas to life on the web.</p>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+                <!-- Group 1: Web Development -->
+                <div class="skill-group space-y-5">
+                    <div class="flex items-center gap-3 border-b border-primary/30 pb-3 mb-6">
+                        <i class="fa-solid fa-folder-tree text-primary"></i>
+                        <h4 class="text-lg font-bold font-mono text-white tracking-widest">WEB_DEV/</h4>
+                    </div>
+                    
+                    <div class="skill-card group bg-black border border-[#E34F26]/30 clip-edges p-6 hover:bg-[#111] hover:border-[#E34F26] shadow-[0_0_15px_rgba(227,79,38,0.1)] hover:shadow-[0_0_25px_rgba(227,79,38,0.4)] transition-all duration-300 relative overflow-hidden transform hover:-translate-y-1">
+                        <div class="absolute inset-x-0 bottom-0 h-[2px] bg-gradient-to-r from-[#E34F26]/0 via-[#E34F26] to-[#E34F26]/0 transform scale-x-0 group-hover:scale-x-100 transition-transform duration-500"></div>
+                        <div class="relative z-10 flex flex-col gap-4">
+                            <i class="fa-brands fa-html5 text-4xl text-[#E34F26] drop-shadow-[0_0_10px_rgba(227,79,38,0.5)] group-hover:animate-pulse"></i>
+                            <div>
+                                <span class="font-bold text-lg block text-white group-hover:text-[#E34F26] transition-colors font-mono">HTML5</span>
+                                <span class="text-xs text-softGray font-mono mt-1 block uppercase">> Document_Str</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="skill-card group bg-black border border-[#1572B6]/30 clip-edges p-6 hover:bg-[#111] hover:border-[#1572B6] shadow-[0_0_15px_rgba(21,114,182,0.1)] hover:shadow-[0_0_25px_rgba(21,114,182,0.4)] transition-all duration-300 relative overflow-hidden transform hover:-translate-y-1">
+                        <div class="absolute inset-x-0 bottom-0 h-[2px] bg-gradient-to-r from-[#1572B6]/0 via-[#1572B6] to-[#1572B6]/0 transform scale-x-0 group-hover:scale-x-100 transition-transform duration-500"></div>
+                        <div class="relative z-10 flex flex-col gap-4">
+                            <i class="fa-brands fa-css3-alt text-4xl text-[#1572B6] drop-shadow-[0_0_10px_rgba(21,114,182,0.5)] group-hover:animate-pulse"></i>
+                            <div>
+                                <span class="font-bold text-lg block text-white group-hover:text-[#1572B6] transition-colors font-mono">CSS3</span>
+                                <span class="text-xs text-softGray font-mono mt-1 block uppercase">> Style_Sheets</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="skill-card group bg-black border border-[#F7DF1E]/30 clip-edges p-6 hover:bg-[#111] hover:border-[#F7DF1E] shadow-[0_0_15px_rgba(247,223,30,0.1)] hover:shadow-[0_0_25px_rgba(247,223,30,0.4)] transition-all duration-300 relative overflow-hidden transform hover:-translate-y-1">
+                        <div class="absolute inset-x-0 bottom-0 h-[2px] bg-gradient-to-r from-[#F7DF1E]/0 via-[#F7DF1E] to-[#F7DF1E]/0 transform scale-x-0 group-hover:scale-x-100 transition-transform duration-500"></div>
+                        <div class="relative z-10 flex flex-col gap-4">
+                            <i class="fa-brands fa-js text-4xl text-[#F7DF1E] drop-shadow-[0_0_10px_rgba(247,223,30,0.5)] group-hover:animate-pulse"></i>
+                            <div>
+                                <span class="font-bold text-lg block text-white group-hover:text-[#F7DF1E] transition-colors font-mono">JavaScript</span>
+                                <span class="text-xs text-softGray font-mono mt-1 block uppercase">> Core_Logic</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Group 2: Programming Languages -->
+                <div class="skill-group space-y-5">
+                    <div class="flex items-center gap-3 border-b border-[#3776AB]/30 pb-3 mb-6">
+                        <i class="fa-solid fa-terminal text-[#3776AB]"></i>
+                        <h4 class="text-lg font-bold font-mono text-white tracking-widest">LANGUAGES/</h4>
+                    </div>
+                    
+                    <div class="skill-card group bg-black border border-[#3776AB]/30 clip-edges p-6 hover:bg-[#111] hover:border-[#3776AB] shadow-[0_0_15px_rgba(55,118,171,0.1)] hover:shadow-[0_0_25px_rgba(55,118,171,0.4)] transition-all duration-300 relative overflow-hidden transform hover:-translate-y-1">
+                        <div class="absolute inset-x-0 bottom-0 h-[2px] bg-gradient-to-r from-[#3776AB]/0 via-[#3776AB] to-[#3776AB]/0 transform scale-x-0 group-hover:scale-x-100 transition-transform duration-500"></div>
+                        <div class="relative z-10 flex flex-col gap-4">
+                            <i class="fa-brands fa-python text-4xl text-[#3776AB] drop-shadow-[0_0_10px_rgba(55,118,171,0.5)] group-hover:animate-pulse"></i>
+                            <div>
+                                <span class="font-bold text-lg block text-white group-hover:text-[#3776AB] transition-colors font-mono">Python</span>
+                                <span class="text-xs text-softGray font-mono mt-1 block uppercase">> Scripting</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="skill-card group bg-black border border-[#A8B9CC]/30 clip-edges p-6 hover:bg-[#111] hover:border-[#A8B9CC] shadow-[0_0_15px_rgba(168,185,204,0.1)] hover:shadow-[0_0_25px_rgba(168,185,204,0.4)] transition-all duration-300 relative overflow-hidden transform hover:-translate-y-1">
+                        <div class="absolute inset-x-0 bottom-0 h-[2px] bg-gradient-to-r from-[#A8B9CC]/0 via-[#A8B9CC] to-[#A8B9CC]/0 transform scale-x-0 group-hover:scale-x-100 transition-transform duration-500"></div>
+                        <div class="relative z-10 flex flex-col gap-4">
+                            <i class="fa-brands fa-cuttlefish text-4xl text-[#A8B9CC] drop-shadow-[0_0_10px_rgba(168,185,204,0.5)] group-hover:animate-pulse"></i>
+                            <div>
+                                <span class="font-bold text-lg block text-white group-hover:text-[#A8B9CC] transition-colors font-mono">C Language</span>
+                                <span class="text-xs text-softGray font-mono mt-1 block uppercase">> Base_Memory</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Group 3: Tech Tools -->
+                <div class="skill-group space-y-5">
+                    <div class="flex items-center gap-3 border-b border-secondary/30 pb-3 mb-6">
+                        <i class="fa-solid fa-server text-secondary"></i>
+                        <h4 class="text-lg font-bold font-mono text-white tracking-widest">SYSTEM_TOOLS/</h4>
+                    </div>
+                    
+                    <div class="skill-card group bg-black border border-secondary/30 clip-edges p-6 hover:bg-[#111] hover:border-secondary shadow-[0_0_15px_rgba(255,0,60,0.1)] hover:shadow-[0_0_25px_rgba(255,0,60,0.4)] transition-all duration-300 relative overflow-hidden transform hover:-translate-y-1">
+                        <div class="absolute inset-x-0 bottom-0 h-[2px] bg-gradient-to-r from-secondary/0 via-secondary to-secondary/0 transform scale-x-0 group-hover:scale-x-100 transition-transform duration-500"></div>
+                        <div class="relative z-10 flex flex-col gap-4">
+                            <i class="fa-solid fa-robot text-4xl text-secondary drop-shadow-[0_0_10px_rgba(255,0,60,0.5)] group-hover:animate-pulse"></i>
+                            <div>
+                                <span class="font-bold text-lg block text-white group-hover:text-secondary transition-colors font-mono">AI Models</span>
+                                <span class="text-xs text-softGray font-mono mt-1 block uppercase">> Prompt_Inject</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="skill-card group bg-black border border-white/30 clip-edges p-6 hover:bg-[#111] hover:border-white shadow-[0_0_15px_rgba(255,255,255,0.1)] hover:shadow-[0_0_25px_rgba(255,255,255,0.4)] transition-all duration-300 relative overflow-hidden transform hover:-translate-y-1">
+                        <div class="absolute inset-x-0 bottom-0 h-[2px] bg-gradient-to-r from-white/0 via-white to-white/0 transform scale-x-0 group-hover:scale-x-100 transition-transform duration-500"></div>
+                        <div class="relative z-10 flex flex-col gap-4">
+                            <i class="fa-brands fa-git-alt text-4xl text-white drop-shadow-[0_0_10px_rgba(255,255,255,0.5)] group-hover:animate-pulse"></i>
+                            <div>
+                                <span class="font-bold text-lg block text-white transition-colors font-mono">Git Flow</span>
+                                <span class="text-xs text-softGray font-mono mt-1 block uppercase">> Version_Ctrl</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Group 4: Other Skills -->
+                <div class="skill-group space-y-5">
+                    <div class="flex items-center gap-3 border-b border-tertiary/30 pb-3 mb-6">
+                        <i class="fa-solid fa-shield-halved text-tertiary"></i>
+                        <h4 class="text-lg font-bold font-mono text-white tracking-widest">PROTOCOLS/</h4>
+                    </div>
+                    
+                    <div class="skill-card group bg-black border border-tertiary/30 clip-edges p-6 hover:bg-[#111] hover:border-tertiary shadow-[0_0_15px_rgba(57,255,20,0.1)] hover:shadow-[0_0_25px_rgba(57,255,20,0.4)] transition-all duration-300 relative overflow-hidden transform hover:-translate-y-1">
+                        <div class="absolute inset-x-0 bottom-0 h-[2px] bg-gradient-to-r from-tertiary/0 via-tertiary to-tertiary/0 transform scale-x-0 group-hover:scale-x-100 transition-transform duration-500"></div>
+                        <div class="relative z-10 flex flex-col gap-4">
+                            <i class="fa-solid fa-lock text-4xl text-tertiary drop-shadow-[0_0_10px_rgba(57,255,20,0.5)] group-hover:animate-pulse"></i>
+                            <div>
+                                <span class="font-bold text-lg block text-white group-hover:text-tertiary transition-colors font-mono">Cyber Sec</span>
+                                <span class="text-xs text-softGray font-mono mt-1 block uppercase">> Defensive_Net</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="skill-card group bg-black border border-primary/30 clip-edges p-6 hover:bg-[#111] hover:border-primary shadow-[0_0_15px_rgba(0,240,255,0.1)] hover:shadow-[0_0_25px_rgba(0,240,255,0.4)] transition-all duration-300 relative overflow-hidden transform hover:-translate-y-1">
+                        <div class="absolute inset-x-0 bottom-0 h-[2px] bg-gradient-to-r from-primary/0 via-primary to-primary/0 transform scale-x-0 group-hover:scale-x-100 transition-transform duration-500"></div>
+                        <div class="relative z-10 flex flex-col gap-4">
+                            <i class="fa-solid fa-microchip text-4xl text-primary drop-shadow-[0_0_10px_rgba(0,240,255,0.5)] group-hover:animate-pulse"></i>
+                            <div>
+                                <span class="font-bold text-lg block text-white group-hover:text-primary transition-colors font-mono">Logic_Solve</span>
+                                <span class="text-xs text-softGray font-mono mt-1 block uppercase">> Algorithm_Sys</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 4 PROJECTS SECTION -->
+    <section id="projects" class="py-24 relative z-10">
+        <div class="max-w-7xl mx-auto px-6">
+            <div class="flex items-center gap-4 mb-4 section-reveal">
+                <div class="h-[2px] w-12 bg-secondary"></div>
+                <h2 class="text-secondary font-mono tracking-widest text-sm uppercase">My Portfolio</h2>
+            </div>
+            <h3 class="text-4xl md:text-5xl font-heading font-black mb-16 section-reveal uppercase text-shadow-glow">Featured Projects</h3>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                <!-- Project 1 -->
+                <div class="project-card group relative bg-black border border-glassBorder overflow-hidden hover:-translate-y-2 transition-transform duration-500 section-reveal clip-edges">
+                    <div class="absolute inset-0 border-2 border-transparent group-hover:border-tertiary transition-colors pointer-events-none z-20"></div>
+                    <div class="h-[250px] w-full bg-[#111] relative overflow-hidden">
+                        <div class="absolute inset-0 bg-gradient-to-tr from-tertiary/20 to-black/80"></div>
+                        <div class="absolute inset-0 flex items-center justify-center">
+                            <div class="grid grid-cols-2 gap-4 w-3/4 transform group-hover:scale-105 transition-transform duration-500 perspective-1000 rotate-x-12 rotate-y-[-10deg]">
+                                <div class="bg-black p-3 border border-tertiary/40 shadow-[0_0_15px_rgba(57,255,20,0.2)] clip-edges">
+                                    <div class="h-24 bg-tertiary/10 border border-tertiary/20 mb-2"></div>
+                                    <div class="h-2 bg-tertiary/40 w-3/4 mb-1"></div>
+                                    <div class="h-2 bg-tertiary/20 w-1/2"></div>
+                                </div>
+                                <div class="bg-black p-3 border border-tertiary/40 shadow-[0_0_15px_rgba(57,255,20,0.2)] opacity-80 scale-90 translate-y-4 clip-edges">
+                                    <div class="h-24 bg-[#0f172a] mb-2 flex items-center justify-center border border-tertiary/20"><i class="fa-solid fa-microchip text-tertiary"></i></div>
+                                    <div class="h-2 bg-tertiary/40 w-full mb-1"></div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="absolute inset-0 bg-tertiary/20 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center backdrop-blur-sm z-30">
+                            <a href="#" class="w-16 h-16 clip-edges bg-tertiary flex items-center justify-center text-black transform scale-0 group-hover:scale-100 transition-transform duration-500 delay-100 shadow-glow-tertiary text-xl">
+                                <i class="fa-solid fa-arrow-up-right-dots"></i>
+                            </a>
+                        </div>
+                    </div>
+                    <div class="p-8 relative bg-[#050505]">
+                        <div class="absolute top-0 right-8 transform -translate-y-1/2 flex gap-2">
+                            <span class="px-3 py-1 bg-black border border-tertiary text-xs font-mono text-tertiary shadow-[0_0_10px_rgba(57,255,20,0.4)]">UI/UX</span>
+                        </div>
+                        <h4 class="text-2xl font-bold font-heading mb-3 group-hover:text-tertiary transition-colors uppercase tracking-wide">E-Commerce Protocol</h4>
+                        <p class="text-softGray mb-6 line-clamp-2 font-mono text-sm leading-relaxed">Conceptual wireframe for digital marketplaces prioritizing transaction speed and sleek visuals.</p>
+                        <div class="border-t border-glassBorder pt-4 flex gap-4 font-mono text-xs uppercase">
+                            <a href="#" class="text-white hover:text-tertiary flex items-center gap-2 transition-colors">
+                                <i class="fa-brands fa-figma text-lg"></i> /SCHEMATICS
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Project 3 -->
+                <div class="project-card group relative bg-black border border-glassBorder overflow-hidden hover:-translate-y-2 transition-transform duration-500 section-reveal clip-edges">
+                    <div class="absolute inset-0 border-2 border-transparent group-hover:border-[#3776AB] transition-colors pointer-events-none z-20"></div>
+                    <div class="h-[250px] w-full bg-[#1A1A1A] relative overflow-hidden flex items-center justify-center">
+                        <div class="absolute inset-0 opacity-40 bg-[radial-gradient(ellipse_at_center,_var(--tw-gradient-stops))] from-blue-500/20 via-black to-black"></div>
+                        <!-- Terminal UI -->
+                        <div class="w-4/5 h-3/4 bg-black border border-[#3776AB]/50 font-mono text-xs overflow-hidden flex flex-col transform group-hover:scale-105 transition-transform duration-500 shadow-[0_0_20px_rgba(55,118,171,0.3)] clip-edges">
+                            <div class="bg-[#3776AB]/20 h-6 flex items-center px-3 gap-1.5 border-b border-[#3776AB]/50"><div class="text-[0.6rem] text-[#3776AB] uppercase tracking-widest font-bold">script_runner.py</div></div>
+                            <div class="p-4 text-gray-300">
+                                <span class="text-secondary">def</span> <span class="text-primary">init_sequence</span>(sys_opt):<br>
+                                &nbsp;&nbsp;&nbsp;&nbsp;<span class="text-softGray"># Core logic loop</span><br>
+                                &nbsp;&nbsp;&nbsp;&nbsp;<span class="text-secondary">for</span> node <span class="text-secondary">in</span> sys_opt:<br>
+                                &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;node.compile()<br>
+                                &nbsp;&nbsp;&nbsp;&nbsp;<span class="text-secondary">return</span> <span class="text-tertiary">True</span>
+                            </div>
+                        </div>
+                        <div class="absolute inset-0 bg-[#3776AB]/20 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center backdrop-blur-sm z-30">
+                            <a href="https://github.com/Frontman-Akhil" target="_blank" class="w-16 h-16 clip-edges bg-[#3776AB] flex items-center justify-center text-white transform scale-0 group-hover:scale-100 transition-transform duration-500 delay-100 shadow-[0_0_20px_rgba(55,118,171,0.6)] text-xl">
+                                <i class="fa-solid fa-arrow-up-right-dots"></i>
+                            </a>
+                        </div>
+                    </div>
+                    <div class="p-8 relative bg-[#050505]">
+                        <div class="absolute top-0 right-8 transform -translate-y-1/2 flex gap-2">
+                            <span class="px-3 py-1 bg-black border border-[#3776AB] text-xs font-mono text-[#3776AB] shadow-[0_0_10px_rgba(55,118,171,0.4)]">Python</span>
+                        </div>
+                        <h4 class="text-2xl font-bold font-heading mb-3 group-hover:text-[#3776AB] transition-colors uppercase tracking-wide">Python Utilities</h4>
+                        <p class="text-softGray mb-6 line-clamp-2 font-mono text-sm leading-relaxed">Backend scripts and logical algorithms designed for data processing and system automation.</p>
+                        <div class="border-t border-glassBorder pt-4 flex gap-4 font-mono text-xs uppercase">
+                            <a href="https://github.com/Frontman-Akhil" target="_blank" class="text-white hover:text-[#3776AB] flex items-center gap-2 transition-colors">
+                                <i class="fa-brands fa-github text-lg"></i> /REPOSITORY
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Project 4 (This website) -->
+                <div class="project-card group relative bg-black border border-glassBorder overflow-hidden hover:-translate-y-2 transition-transform duration-500 section-reveal clip-edges" style="transition-delay: 100ms;">
+                    <div class="absolute inset-0 border-2 border-transparent group-hover:border-primary transition-colors pointer-events-none z-20"></div>
+                    <div class="h-[250px] w-full bg-[#050505] relative overflow-hidden flex items-center justify-center">
+                        <div class="w-48 h-48 border-[2px] border-primary/40 absolute animate-[spin_10s_linear_infinite] clip-edges font-mono text-[8px] text-primary/30 p-2 text-center uppercase">System_Active // Do not power down</div>
+                        <div class="w-32 h-32 border-[2px] border-secondary/40 absolute animate-[spin_8s_linear_infinite_reverse] clip-edges"></div>
+                        <div class="text-4xl font-heading font-black text-white z-10 glitch-hover text-shadow-glow">SYS_NODE</div>
+                        
+                        <div class="absolute inset-0 bg-primary/20 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center backdrop-blur-sm z-30">
+                            <a href="#" class="w-16 h-16 clip-edges bg-primary flex items-center justify-center text-black transform scale-0 group-hover:scale-100 transition-transform duration-500 delay-100 shadow-glow-primary text-xl">
+                                <i class="fa-solid fa-arrow-up-right-dots"></i>
+                            </a>
+                        </div>
+                    </div>
+                    <div class="p-8 relative bg-[#050505]">
+                        <div class="absolute top-0 right-8 transform -translate-y-1/2 flex gap-2">
+                            <span class="px-3 py-1 bg-black border border-primary text-xs font-mono text-primary shadow-glow-primary">Three.js</span>
+                        </div>
+                        <h4 class="text-2xl font-bold font-heading mb-3 group-hover:text-primary transition-colors uppercase tracking-wide">Cyber_Portfolio UI</h4>
+                        <p class="text-softGray mb-6 line-clamp-2 font-mono text-sm leading-relaxed">This exact interface. Built with WebGL, Tailwind, and custom CSS glitches for a dystopian hacker theme.</p>
+                        <div class="border-t border-glassBorder pt-4 flex gap-4 font-mono text-xs uppercase">
+                            <a href="https://github.com/Frontman-Akhil" target="_blank" class="text-white hover:text-primary flex items-center gap-2 transition-colors">
+                                <i class="fa-brands fa-github text-lg"></i> /SOURCE_CODE
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="mt-16 text-center section-reveal">
+                <a href="https://github.com/Frontman-Akhil" target="_blank" class="inline-flex items-center gap-2 px-8 py-3 clip-edges border border-primary text-primary hover:bg-primary hover:text-black transition-all font-heading font-bold uppercase tracking-widest shadow-glow-primary">
+                    <i class="fa-brands fa-github"></i> ACCESS_FULL_ARCHIVE
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- 5 CERTIFICATIONS SECTION -->
+    <section id="certifications" class="py-24 relative z-10 bg-[#080808]">
+        <div class="max-w-7xl mx-auto px-6 text-center">
+            <div class="flex items-center justify-center gap-4 mb-4 section-reveal">
+                <div class="h-[2px] w-12 bg-secondary"></div>
+                <h2 class="text-secondary font-mono tracking-widest text-sm uppercase">Education & Training</h2>
+                <div class="h-[2px] w-12 bg-secondary"></div>
+            </div>
+            <h3 class="text-4xl md:text-5xl font-heading font-black mb-16 section-reveal uppercase text-shadow-glow">Certifications</h3>
+            
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <!-- Cert 1 -->
+                <div class="p-[1px] bg-black border border-primary/30 hover:border-primary transition-all duration-500 group section-reveal text-left clip-edges shadow-[0_0_15px_rgba(0,240,255,0.05)] hover:shadow-glow-primary">
+                    <div class="bg-[#050505] h-full p-8 relative overflow-hidden clip-edges">
+                        <div class="absolute top-0 right-0 p-6 opacity-0 group-hover:opacity-10 transition-opacity transform group-hover:scale-125 duration-500">
+                            <i class="fa-solid fa-code text-8xl text-primary clip-edges"></i>
+                        </div>
+                        <i class="fa-solid fa-ribbon text-3xl text-primary mb-6 drop-shadow-[0_0_8px_rgba(0,240,255,0.8)] filter"></i>
+                        <h4 class="text-xl font-bold font-mono text-white mb-2 uppercase tracking-wide">Web_Dev Core</h4>
+                        <p class="text-softGray text-sm font-body leading-relaxed">Comprehensive training in modern web technologies, HTML, CSS, JavaScript framework integration.</p>
+                        <div class="mt-4 pt-4 border-t border-glassBorder flex items-center justify-between text-xs font-mono text-gray-500">
+                            <span>STATUS: <span class="text-primary font-bold">VERIFIED</span></span>
+                            <span>[0x1A]</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Cert 2 -->
+                <div class="p-[1px] bg-black border border-tertiary/30 hover:border-tertiary transition-all duration-500 group section-reveal text-left delay-100 clip-edges shadow-[0_0_15px_rgba(57,255,20,0.05)] hover:shadow-glow-tertiary">
+                    <div class="bg-[#050505] h-full p-8 relative overflow-hidden clip-edges">
+                        <div class="absolute top-0 right-0 p-6 opacity-0 group-hover:opacity-10 transition-opacity transform group-hover:scale-125 duration-500">
+                            <i class="fa-solid fa-shield-cat text-8xl text-tertiary clip-edges"></i>
+                        </div>
+                        <i class="fa-solid fa-user-shield text-3xl text-tertiary mb-6 drop-shadow-[0_0_8px_rgba(57,255,20,0.8)] filter"></i>
+                        <h4 class="text-xl font-bold font-mono text-white mb-2 uppercase tracking-wide">Cyber_Sec Basics</h4>
+                        <p class="text-softGray text-sm font-body leading-relaxed">Foundational knowledge in network security, threat modeling, and ethical hacking principles.</p>
+                        <div class="mt-4 pt-4 border-t border-glassBorder flex items-center justify-between text-xs font-mono text-gray-500">
+                            <span>STATUS: <span class="text-tertiary font-bold">VERIFIED</span></span>
+                            <span>[0x2B]</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Cert 3 -->
+                <div class="p-[1px] bg-black border border-secondary/30 hover:border-secondary transition-all duration-500 group section-reveal text-left delay-200 clip-edges shadow-[0_0_15px_rgba(255,0,60,0.05)] hover:shadow-glow-secondary">
+                    <div class="bg-[#050505] h-full p-8 relative overflow-hidden clip-edges">
+                        <div class="absolute top-0 right-0 p-6 opacity-0 group-hover:opacity-10 transition-opacity transform group-hover:scale-125 duration-500">
+                            <i class="fa-brands fa-python text-8xl text-secondary clip-edges"></i>
+                        </div>
+                        <i class="fa-solid fa-laptop-code text-3xl text-secondary mb-6 drop-shadow-[0_0_8px_rgba(255,0,60,0.8)] filter"></i>
+                        <h4 class="text-xl font-bold font-mono text-white mb-2 uppercase tracking-wide">Logic_Prog Sys</h4>
+                        <p class="text-softGray text-sm font-body leading-relaxed">Advanced logic building with C and Python, focusing on algorithms and problem-solving.</p>
+                        <div class="mt-4 pt-4 border-t border-glassBorder flex items-center justify-between text-xs font-mono text-gray-500">
+                            <span>STATUS: <span class="text-secondary font-bold">VERIFIED</span></span>
+                            <span>[0x3C]</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 6 CONTACT SECTION -->
+    <!-- 6 CONTACT SECTION (BREACH THEME) -->
+    <section id="contact" class="py-24 relative z-10 border-t border-[#ff003c]/40 bg-black breach-theme">
+        <div class="absolute -left-[30%] top-1/2 w-1/2 h-1/2 bg-[#ff003c]/10 blur-[120px] rounded-full pointer-events-none filter"></div>
+        <div class="max-w-7xl mx-auto px-6 relative">
+            <div class="warning-tape mb-8 shadow-[0_0_15px_rgba(255,193,7,0.5)]"></div>
+            <div class="flex flex-col lg:flex-row gap-16 bg-[#0a0000] p-8 md:p-12 border border-[#ff003c]/30 clip-edges shadow-[0_0_30px_rgba(255,0,60,0.15)] relative">
+                
+                <!-- Info -->
+                <div class="lg:w-1/2 space-y-8 section-reveal">
+                    <div>
+                        <div class="flex items-center gap-4 mb-4">
+                            <i class="fa-solid fa-triangle-exclamation text-[#ff003c] animate-pulse"></i>
+                            <h2 class="text-[#ff003c] font-mono tracking-widest text-sm uppercase font-bold text-shadow-glow">SYSTEM_BREACH</h2>
+                        </div>
+                        <h3 class="text-5xl font-heading font-black mb-6 uppercase text-white breach-theme-glow">Initiate Secure Comm</h3>
+                        <p class="text-softGray font-mono text-sm leading-relaxed border-l-2 border-[#ff003c]/50 pl-4 py-2 bg-black" data-tilt data-tilt-max="5">WARNING: Unsecured connection detected. Intercept risk is HIGH. Proceed with caution when transmitting data packets.</p>
+                    </div>
+                    
+                    <div class="space-y-6">
+                        <a href="mailto:contact@akhil.dev" class="flex items-center gap-6 group hover:translate-x-2 transition-transform w-fit bg-black p-3 pr-8 border border-[#ff003c]/30 hover:border-[#ff003c] clip-edges magnetic-btn">
+                            <div class="w-12 h-12 bg-black border border-[#ff003c]/50 flex items-center justify-center group-hover:bg-[#ff003c] group-hover:text-black transition-all clip-edges text-[#ff003c] shadow-[0_0_10px_rgba(255,0,60,0.5)]">
+                                <i class="fa-solid fa-envelope text-xl"></i>
+                            </div>
+                            <div>
+                                <h5 class="font-bold font-mono text-white tracking-widest uppercase text-sm mb-1 group-hover:text-[#ff003c] transition-colors">Encrypted_Mail</h5>
+                                <p class="text-softGray font-mono text-xs">> Channel Open</p>
+                            </div>
+                        </a>
+                        
+                        <a href="https://github.com/akhilsharma" target="_blank" class="flex items-center gap-6 group hover:translate-x-2 transition-transform w-fit bg-black p-3 pr-8 border border-white/30 hover:border-white clip-edges magnetic-btn">
+                            <div class="w-12 h-12 bg-black border border-white/50 flex items-center justify-center group-hover:bg-white group-hover:text-black transition-all clip-edges text-white">
+                                <i class="fa-brands fa-github text-xl"></i>
+                            </div>
+                            <div>
+                                <h5 class="font-bold font-mono text-white tracking-widest uppercase text-sm mb-1 group-hover:text-white transition-colors">GitHub_Repo</h5>
+                                <p class="text-softGray font-mono text-xs">> /akhilsharma</p>
+                            </div>
+                        </a>
+                    </div>
+                </div>
+                
+                <!-- Form -->
+                <div class="lg:w-1/2 section-reveal">
+                    <div class="bg-black border border-[#ff003c]/50 p-1 relative overflow-hidden clip-edges shadow-[0_0_30px_rgba(255,0,60,0.1)]">
+                        <div class="absolute top-0 right-0 w-32 h-32 bg-[#ff003c]/10 blur-[50px] rounded-full"></div>
+                        
+                        <!-- Terminal Top Bar -->
+                        <div class="bg-[#ff003c]/10 border-b border-[#ff003c]/40 p-2 flex items-center justify-between font-mono text-[10px] text-[#ff003c] uppercase tracking-widest">
+                            <span class="flex items-center gap-2"><i class="fa-solid fa-terminal animate-pulse"></i> transmit_data.sh</span>
+                            <div class="flex gap-1.5">
+                                <div class="w-2.5 h-2.5 bg-[#ff003c]/50 hover:bg-[#ff003c] transition-colors cursor-pointer"></div>
+                                <div class="w-2.5 h-2.5 bg-[#ffc107]/50 hover:bg-[#ffc107] transition-colors cursor-pointer"></div>
+                                <div class="w-2.5 h-2.5 bg-[#ff003c]/50 hover:bg-[#ff003c] transition-colors cursor-pointer"></div>
+                            </div>
+                        </div>
+
+                        <form class="relative z-10 space-y-6 p-8 bg-black">
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                <div class="space-y-2">
+                                    <label class="text-xs font-mono text-[#ff003c] uppercase tracking-widest">> Target_ID [Name]</label>
+                                    <input type="text" class="w-full bg-[#110000] border border-[#ff003c]/30 px-4 py-3 text-white font-mono text-sm focus:outline-none focus:border-[#ff003c] focus:bg-[#ff003c]/5 transition-all clip-edges-reverse" placeholder="Enter Alias...">
+                                </div>
+                                <div class="space-y-2">
+                                    <label class="text-xs font-mono text-[#ff003c] uppercase tracking-widest">> Return_Ping [Email]</label>
+                                    <input type="email" class="w-full bg-[#110000] border border-[#ff003c]/30 px-4 py-3 text-white font-mono text-sm focus:outline-none focus:border-[#ff003c] focus:bg-[#ff003c]/5 transition-all clip-edges-reverse" placeholder="Enter IP/Email...">
+                                </div>
+                            </div>
+                            <div class="space-y-2">
+                                <label class="text-xs font-mono text-[#ff003c] uppercase tracking-widest">> Data_Packet_Header [Subject]</label>
+                                <input type="text" class="w-full bg-[#110000] border border-[#ff003c]/30 px-4 py-3 text-white font-mono text-sm focus:outline-none focus:border-[#ff003c] focus:bg-[#ff003c]/5 transition-all clip-edges-reverse" placeholder="Transmission Subject...">
+                            </div>
+                            <div class="space-y-2">
+                                <label class="text-xs font-mono text-[#ff003c] uppercase tracking-widest">> Payload [Message]</label>
+                                <textarea rows="4" class="w-full bg-[#110000] border border-[#ff003c]/30 px-4 py-3 text-white font-mono text-sm focus:outline-none focus:border-[#ff003c] focus:bg-[#ff003c]/5 transition-all resize-none clip-edges-reverse" placeholder="Input string sequence here..."></textarea>
+                            </div>
+                            <button type="button" class="magnetic-btn w-full bg-[#ff003c]/10 border border-[#ff003c] text-[#ff003c] hover:bg-[#ff003c] hover:text-black font-bold font-mono tracking-widest py-4 uppercase transition-all duration-300 transform shadow-[0_0_15px_rgba(255,0,60,0.3)] clip-edges group">
+                                <span class="group-hover:hidden">Execute_Transmission</span>
+                                <span class="hidden group-hover:inline">> Sending_Data... [DANGER]</span>
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 7 FOOTER -->
+    <footer class="border-t-[2px] border-primary/50 py-12 relative z-10 bg-[#030303] overflow-hidden">
+        <div class="absolute inset-0 bg-[url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0MCIgaGVpZ2h0PSI0MCI+CjxwYXRoIGQ9Ik0wIDBoNDB2NDBIMHoiIGZpbGw9Im5vbmUiLz4KPHBhdGggZD0iTTAgMTBoNDBNMTAgMHY0ME0wIDIwaDQwTTIwIDB2NDBNMCAzMGg0ME0zMCAwdjQwIiBzdHJva2U9IiMwMGYwZmYiIHN0cm9rZS13aWR0aD0iMSIgb3BhY2l0eT0iLjA1Ii8+Cjwvc3ZnPg==')] pointer-events-none"></div>
+
+        <div class="max-w-7xl mx-auto px-6 flex flex-col items-center text-center relative z-10">
+            <a href="#" class="text-4xl font-heading font-black text-white tracking-widest flex items-center gap-2 mb-6 glitch-hover shadow-glow-primary">
+                <span class="text-primary">&lt;</span>AKHIL<span class="text-secondary">_SYS/&gt;</span>
+            </a>
+            
+            <div class="flex items-center gap-4 mb-4">
+                <div class="h-[1px] w-8 bg-glassBorder"></div>
+                <p class="text-primary font-mono text-xs uppercase tracking-widest">End_Of_Line</p>
+                <div class="h-[1px] w-8 bg-glassBorder"></div>
+            </div>
+
+            <p class="text-sm font-mono text-softGray mb-8 max-w-sm uppercase">Connection Terminated. Safe to disconnect.</p>
+            
+            <div class="flex gap-6 mb-8">
+                <a href="https://github.com/Frontman-Akhil" target="_blank" class="w-12 h-12 bg-black border border-glassBorder flex items-center justify-center text-white hover:border-primary hover:text-primary transition-all clip-edges hover:shadow-glow-primary">
+                    <i class="fa-brands fa-github text-xl"></i>
+                </a>
+                <a href="#" class="w-12 h-12 bg-black border border-glassBorder flex items-center justify-center text-white hover:border-secondary hover:text-secondary transition-all clip-edges hover:shadow-glow-secondary">
+                    <i class="fa-brands fa-linkedin-in text-xl"></i>
+                </a>
+                <a href="#" class="w-12 h-12 bg-black border border-glassBorder flex items-center justify-center text-white hover:border-tertiary hover:text-tertiary transition-all clip-edges hover:shadow-glow-tertiary">
+                    <i class="fa-brands fa-twitter text-xl"></i>
+                </a>
+            </div>
+            
+            <div class="text-[10px] text-gray-600 font-mono flex flex-col gap-1 items-center uppercase tracking-widest">
+                <span>&copy; <span id="year"></span> Akhil Sharma. All rights reserved.</span>
+                <span>System_Arch_v2.0 | Status: <span class="text-primary animate-pulse">Online</span></span>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Three.js Core Library (Global) -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <!-- Main Initializer -->
+    <script src="js/main.js"></script>
+</body>
+</html>

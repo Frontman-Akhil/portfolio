@@ -1,0 +1,237 @@
+/* Custom CSS layer Extends Tailwind utilities for complex animations */
+
+body {
+    background-color: #030303;
+    position: relative;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+}
+
+/* Cyberpunk Scanlines */
+body::before {
+    content: " ";
+    display: block;
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    right: 0;
+    background: linear-gradient(
+        to bottom,
+        rgba(18, 16, 16, 0) 50%,
+        rgba(0, 0, 0, 0.25) 50%
+    );
+    background-size: 100% 4px;
+    z-index: 9999;
+    pointer-events: none;
+}
+
+/* Cyberpunk Floor Grid */
+.cyber-grid {
+    position: fixed;
+    bottom: 0;
+    left: -50%;
+    width: 200%;
+    height: 60vh;
+    background-image: 
+        linear-gradient(to right, rgba(0, 240, 255, 0.1) 1px, transparent 1px),
+        linear-gradient(to top, rgba(0, 240, 255, 0.3) 1px, transparent 1px);
+    background-size: 50px 50px;
+    transform: perspective(500px) rotateX(60deg) translateY(100px) translateZ(-200px);
+    animation: gridMove 10s linear infinite;
+    z-index: -5;
+    pointer-events: none;
+    mask-image: linear-gradient(to top, black 20%, transparent 100%);
+    -webkit-mask-image: linear-gradient(to top, black 20%, transparent 100%);
+}
+
+@keyframes gridMove {
+    0% { background-position: 0 0; }
+    100% { background-position: 0 50px; }
+}
+
+/* Glitch Animation */
+@keyframes glitch {
+    0% { transform: translate(0) }
+    20% { transform: translate(-2px, 2px) }
+    40% { transform: translate(-2px, -2px) }
+    60% { transform: translate(2px, 2px) }
+    80% { transform: translate(2px, -2px) }
+    100% { transform: translate(0) }
+}
+
+.glitch-hover:hover {
+    animation: glitch 0.2s cubic-bezier(.25, .46, .45, .94) both infinite;
+    color: #00f0ff;
+    text-shadow: -2px 0 #ff003c, 2px 2px #39ff14;
+}
+
+/* Sci-Fi Clip Paths */
+.clip-edges {
+    clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px);
+}
+.clip-edges-reverse {
+    clip-path: polygon(0 0, calc(100% - 13px) 0, 100% 13px, 100% 100%, 13px 100%, 0 calc(100% - 13px));
+}
+
+/* Scrollbar Customization */
+::-webkit-scrollbar {
+    width: 8px;
+}
+::-webkit-scrollbar-track {
+    background: #030303;
+}
+::-webkit-scrollbar-thumb {
+    background: #00f0ff;
+    border-radius: 0;
+}
+::-webkit-scrollbar-thumb:hover {
+    background: #ff003c;
+}
+
+/* Base Styles */
+html {
+    scroll-behavior: smooth;
+}
+
+/* Typography Gradient */
+.text-gradient {
+    background-clip: text;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+/* Glassmorphism Classes */
+.glass-bg {
+    background: rgba(255, 255, 255, 0.02);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+}
+
+.glass-nav {
+    background: rgba(11, 11, 11, 0.7);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+}
+
+/* Typed cursor styling */
+.cursor {
+    animation: blink 1s step-end infinite;
+}
+@keyframes blink {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0; }
+}
+
+/* Animations */
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(30px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.animate-fade-in-up {
+    animation: fadeInUp 0.8s ease forwards;
+}
+
+/* Hover effect on cards */
+.skill-card i, .skill-card span {
+    transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+.skill-card:hover i {
+    transform: scale(1.2) translateY(-2px);
+}
+
+.skill-card:hover span {
+    transform: translateX(5px);
+}
+
+/* Background gradient utility */
+.radial-glow {
+    position: absolute;
+    width: 600px;
+    height: 600px;
+    background: radial-gradient(circle, rgba(255,59,59,0.1) 0%, rgba(11,11,11,0) 70%);
+    top: -200px;
+    left: -200px;
+    z-index: -1;
+    border-radius: 50%;
+    pointer-events: none;
+}
+
+/* GSAP Start Opacity */
+.section-reveal {
+    opacity: 0;
+    transform: translateY(40px);
+}
+
+/* Custom Cursor Hiding Default */
+@media (hover: hover) and (pointer: fine) {
+    body, a, button, input {
+        cursor: none;
+    }
+}
+
+/* Magnetic Button Base */
+.magnetic-btn {
+    transform: translate(0px, 0px);
+    display: inline-block;
+    will-change: transform;
+}
+
+/* CRT Flicker Overlay */
+.crt-flicker {
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    pointer-events: none;
+    z-index: 9998;
+    background: radial-gradient(circle, rgba(0,0,0,0) 60%, rgba(0,0,0,0.7) 100%),
+                repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0,240,255,0.03) 2px, rgba(0,240,255,0.03) 4px);
+    animation: crt 0.15s infinite;
+    mix-blend-mode: overlay;
+}
+@keyframes crt {
+    0% { opacity: 0.95; filter: hue-rotate(0deg); }
+    50% { opacity: 1; filter: hue-rotate(2deg); }
+    100% { opacity: 0.98; filter: hue-rotate(0deg); }
+}
+
+/* Mouse Flashlight Background Grid */
+:root {
+    --mouse-x: 50vw;
+    --mouse-y: 50vh;
+}
+.mouse-flashlight {
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    pointer-events: none;
+    z-index: -5;
+    background-image: 
+        linear-gradient(rgba(0,240,255,0.15) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0,240,255,0.15) 1px, transparent 1px);
+    background-size: 40px 40px;
+    -webkit-mask-image: radial-gradient(circle 300px at var(--mouse-x) var(--mouse-y), black 0%, transparent 100%);
+    mask-image: radial-gradient(circle 300px at var(--mouse-x) var(--mouse-y), black 0%, transparent 100%);
+}
+
+/* Danger Breach Theme for Contact */
+.breach-theme-glow {
+    text-shadow: 0 0 10px rgba(255,0,60,0.8);
+}
+.warning-tape {
+    background: repeating-linear-gradient(
+        45deg,
+        #000,
+        #000 15px,
+        #ffc107 15px,
+        #ffc107 30px
+    );
+    height: 12px;
+    width: 100%;
+}
