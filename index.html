@@ -21,6 +21,11 @@
     <!-- VanillaTilt 3D -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/vanilla-tilt/1.8.0/vanilla-tilt.min.js"></script>
     
+    <!-- Three.js Core Library -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" defer></script>
+    <!-- Main Initializer -->
+    <script src="js/main.js" defer></script>
+
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
@@ -73,9 +78,7 @@
     <div class="crt-flicker"></div>
     <div class="mouse-flashlight"></div>
 
-    <!-- Custom Cursor -->
-    <div id="cursor" class="hidden md:block fixed w-2 h-2 bg-primary rounded-full pointer-events-none z-[10000] mix-blend-screen transform -translate-x-1/2 -translate-y-1/2 pointer-events-none shadow-[0_0_10px_rgba(0,240,255,1)]"></div>
-    <div id="cursor-follower" class="hidden md:block fixed w-10 h-10 border border-primary/50 bg-primary/10 backdrop-blur-[2px] rounded-full pointer-events-none z-[9999] transform -translate-x-1/2 -translate-y-1/2 transition-transform duration-300 ease-out"></div>
+    <!-- Custom Cursor Removed -->
 
     <!-- Cinematic GSAP Preloader -->
     <div id="preloader" class="fixed inset-0 bg-[#030303] z-[10010] flex flex-col items-center justify-center">
@@ -95,7 +98,7 @@
 
     <!-- Cinematic Tech Video Background -->
     <div class="fixed top-0 left-0 w-full h-full -z-10 pointer-events-none opacity-40">
-        <video autoplay loop muted playsinline class="w-full h-full object-cover mix-blend-screen overflow-hidden filter brightness-75">
+        <video autoplay loop muted playsinline preload="none" class="w-full h-full object-cover mix-blend-screen overflow-hidden filter brightness-75">
             <source src="https://assets.mixkit.co/videos/preview/mixkit-abstract-technology-connection-lines-loop-2187-large.mp4" type="video/mp4">
         </video>
     </div>
@@ -752,9 +755,5 @@
         </div>
     </footer>
 
-    <!-- Three.js Core Library (Global) -->
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-    <!-- Main Initializer -->
-    <script src="js/main.js"></script>
 </body>
 </html>
