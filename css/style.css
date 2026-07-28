@@ -43,6 +43,7 @@ body::before {
     pointer-events: none;
     mask-image: linear-gradient(to top, black 20%, transparent 100%);
     -webkit-mask-image: linear-gradient(to top, black 20%, transparent 100%);
+    contain: strict;
 }
 
 @keyframes gridMove {
@@ -169,14 +170,10 @@ html {
 .section-reveal {
     opacity: 0;
     transform: translateY(40px);
+    will-change: transform, opacity;
 }
 
-/* Custom Cursor Hiding Default */
-@media (hover: hover) and (pointer: fine) {
-    body, a, button, input {
-        cursor: none;
-    }
-}
+/* Custom Cursor Default Restored */
 
 /* Magnetic Button Base */
 .magnetic-btn {
@@ -193,8 +190,9 @@ html {
     z-index: 9998;
     background: radial-gradient(circle, rgba(0,0,0,0) 60%, rgba(0,0,0,0.7) 100%),
                 repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0,240,255,0.03) 2px, rgba(0,240,255,0.03) 4px);
-    animation: crt 0.15s infinite;
+    animation: crt 0.3s infinite;
     mix-blend-mode: overlay;
+    transform: translateZ(0);
 }
 @keyframes crt {
     0% { opacity: 0.95; filter: hue-rotate(0deg); }
@@ -218,6 +216,7 @@ html {
     background-size: 40px 40px;
     -webkit-mask-image: radial-gradient(circle 300px at var(--mouse-x) var(--mouse-y), black 0%, transparent 100%);
     mask-image: radial-gradient(circle 300px at var(--mouse-x) var(--mouse-y), black 0%, transparent 100%);
+    contain: strict;
 }
 
 /* Danger Breach Theme for Contact */
@@ -234,4 +233,38 @@ html {
     );
     height: 12px;
     width: 100%;
+}
+
+#cursor, #cursor-follower {
+    will-change: transform;
+}
+
+/* Performance Optimizations - Media Queries */
+@media (prefers-reduced-motion: reduce) {
+    .crt-flicker,
+    .cyber-grid {
+        animation: none !important;
+    }
+    .glitch-hover:hover {
+        animation: none !important;
+        color: #00f0ff;
+        text-shadow: none;
+    }
+    .animate-float,
+    .animate-fade-in-up,
+    .animate-pulse,
+    .animate-pulse-fast {
+        animation: none !important;
+    }
+    .skill-card i, .skill-card span {
+        transition: none !important;
+    }
+}
+
+@media (max-width: 768px) {
+    .crt-flicker,
+    .mouse-flashlight,
+    .cyber-grid {
+        display: none !important;
+    }
 }
