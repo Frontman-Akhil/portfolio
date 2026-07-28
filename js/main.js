@@ -1,129 +1,147 @@
 // Imported globally from index.html
-// ---- 1. Three.js Background ----
-const container = document.getElementById('canvas-container');
-const scene = new THREE.Scene();
 
-// Camera Setup
-const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
-camera.position.z = 30;
+// Global State & Device Detection
+const isMobile = window.innerWidth < 768 || ('ontouchstart' in window) || navigator.maxTouchPoints > 0;
+const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-// Renderer Setup
-const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
-renderer.setSize(window.innerWidth, window.innerHeight);
-renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-container.appendChild(renderer.domElement);
-
-// Particles + Neural Lines
-const particlesGeometry = new THREE.BufferGeometry();
-const particlesCount = 150; // Optimized for line rendering
-const posArray = new Float32Array(particlesCount * 3);
-const velocityArray = [];
-
-for(let i = 0; i < particlesCount * 3; i+=3) {
-    posArray[i] = (Math.random() - 0.5) * 60;
-    posArray[i+1] = (Math.random() - 0.5) * 60;
-    posArray[i+2] = (Math.random() - 0.5) * 60;
-    velocityArray.push({
-        x: (Math.random() - 0.5) * 0.03,
-        y: (Math.random() - 0.5) * 0.03,
-        z: (Math.random() - 0.5) * 0.03
-    });
-}
-
-particlesGeometry.setAttribute('position', new THREE.BufferAttribute(posArray, 3));
-const particleMaterial = new THREE.PointsMaterial({
-    size: 0.3, color: '#00f0ff', transparent: true, opacity: 0.8, blending: THREE.AdditiveBlending
-});
-const particlesMesh = new THREE.Points(particlesGeometry, particleMaterial);
-scene.add(particlesMesh);
-
-// Connecting Lines
-const linesGeometry = new THREE.BufferGeometry();
-const linesMaterial = new THREE.LineBasicMaterial({
-    color: 0x00f0ff, transparent: true, opacity: 0.15, blending: THREE.AdditiveBlending
-});
-const linesMesh = new THREE.LineSegments(linesGeometry, linesMaterial);
-scene.add(linesMesh);
-
-// Abstract 3D objects removed to emphasize video background
-
-// Mouse interaction for particles
-let mouseX = 0;
-let mouseY = 0;
-let targetX = 0;
-let targetY = 0;
-
-const windowHalfX = window.innerWidth / 2;
-const windowHalfY = window.innerHeight / 2;
-
+// Shared Mouse State
+let globalMouseX = window.innerWidth / 2;
+let globalMouseY = window.innerHeight / 2;
 document.addEventListener('mousemove', (event) => {
-    mouseX = (event.clientX - windowHalfX);
-    mouseY = (event.clientY - windowHalfY);
+    globalMouseX = event.clientX;
+    globalMouseY = event.clientY;
 });
 
-// Animation Loop
-const clock = new THREE.Clock();
+// ---- 1. Three.js Background ----
+if (!isMobile && typeof THREE !== 'undefined') {
+    const container = document.getElementById('canvas-container');
+    const scene = new THREE.Scene();
 
-function animate() {
-    requestAnimationFrame(animate);
-    const elapsedTime = clock.getElapsedTime();
+    // Camera Setup
+    const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+    camera.position.z = 30;
 
-    // Neural Network Animated Constellations
-    const positions = particlesMesh.geometry.attributes.position.array;
-    const linePositions = [];
-    
-    for(let i = 0; i < particlesCount; i++) {
-        // Apply velocity
-        positions[i*3] += velocityArray[i].x;
-        positions[i*3+1] += velocityArray[i].y;
-        positions[i*3+2] += velocityArray[i].z;
+    // Renderer Setup
+    const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
+    container.appendChild(renderer.domElement);
+
+    // Particles + Neural Lines
+    const particlesGeometry = new THREE.BufferGeometry();
+    const particlesCount = window.innerWidth > 1200 ? 80 : 50;
+    const posArray = new Float32Array(particlesCount * 3);
+    const velocityArray = [];
+
+    for(let i = 0; i < particlesCount * 3; i+=3) {
+        posArray[i] = (Math.random() - 0.5) * 60;
+        posArray[i+1] = (Math.random() - 0.5) * 60;
+        posArray[i+2] = (Math.random() - 0.5) * 60;
+        velocityArray.push({
+            x: (Math.random() - 0.5) * 0.03,
+            y: (Math.random() - 0.5) * 0.03,
+            z: (Math.random() - 0.5) * 0.03
+        });
+    }
+
+    particlesGeometry.setAttribute('position', new THREE.BufferAttribute(posArray, 3));
+    const particleMaterial = new THREE.PointsMaterial({
+        size: 0.3, color: '#00f0ff', transparent: true, opacity: 0.8, blending: THREE.AdditiveBlending
+    });
+    const particlesMesh = new THREE.Points(particlesGeometry, particleMaterial);
+    scene.add(particlesMesh);
+
+    // Connecting Lines
+    const linesGeometry = new THREE.BufferGeometry();
+    // Pre-allocate buffer for maximum possible lines
+    const maxLines = (particlesCount * (particlesCount - 1)) / 2;
+    const linePositions = new Float32Array(maxLines * 6);
+    linesGeometry.setAttribute('position', new THREE.BufferAttribute(linePositions, 3));
+    linesGeometry.setDrawRange(0, 0);
+
+    const linesMaterial = new THREE.LineBasicMaterial({
+        color: 0x00f0ff, transparent: true, opacity: 0.15, blending: THREE.AdditiveBlending
+    });
+    const linesMesh = new THREE.LineSegments(linesGeometry, linesMaterial);
+    scene.add(linesMesh);
+
+    const windowHalfX = window.innerWidth / 2;
+    const windowHalfY = window.innerHeight / 2;
+    const parallaxEl = document.querySelector('.parallax-element');
+
+    // Animation Loop
+    let animationFrameId;
+    function animate() {
+        if (document.hidden) {
+            animationFrameId = requestAnimationFrame(animate);
+            return;
+        }
+
+        const positions = particlesMesh.geometry.attributes.position.array;
+        let lineIdx = 0;
         
-        // Bounce off invisible walls
-        if(Math.abs(positions[i*3]) > 30) velocityArray[i].x *= -1;
-        if(Math.abs(positions[i*3+1]) > 30) velocityArray[i].y *= -1;
-        if(Math.abs(positions[i*3+2]) > 30) velocityArray[i].z *= -1;
-
-        // Form connections mathematically
-        for(let j = i + 1; j < particlesCount; j++) {
-            const dx = positions[i*3] - positions[j*3];
-            const dy = positions[i*3+1] - positions[j*3+1];
-            const dz = positions[i*3+2] - positions[j*3+2];
-            const dist = dx*dx + dy*dy + dz*dz;
+        for(let i = 0; i < particlesCount; i++) {
+            // Apply velocity
+            positions[i*3] += velocityArray[i].x;
+            positions[i*3+1] += velocityArray[i].y;
+            positions[i*3+2] += velocityArray[i].z;
             
-            if(dist < 40) { // Connect nodes if within distance radius
-                linePositions.push(
-                    positions[i*3], positions[i*3+1], positions[i*3+2],
-                    positions[j*3], positions[j*3+1], positions[j*3+2]
-                );
+            // Bounce off invisible walls
+            if(Math.abs(positions[i*3]) > 30) velocityArray[i].x *= -1;
+            if(Math.abs(positions[i*3+1]) > 30) velocityArray[i].y *= -1;
+            if(Math.abs(positions[i*3+2]) > 30) velocityArray[i].z *= -1;
+
+            // Form connections mathematically
+            for(let j = i + 1; j < particlesCount; j++) {
+                const dx = positions[i*3] - positions[j*3];
+                const dy = positions[i*3+1] - positions[j*3+1];
+                const dz = positions[i*3+2] - positions[j*3+2];
+                const dist = dx*dx + dy*dy + dz*dz;
+                
+                if(dist < 60) { // Connect nodes if within distance radius
+                    linePositions[lineIdx++] = positions[i*3];
+                    linePositions[lineIdx++] = positions[i*3+1];
+                    linePositions[lineIdx++] = positions[i*3+2];
+                    linePositions[lineIdx++] = positions[j*3];
+                    linePositions[lineIdx++] = positions[j*3+1];
+                    linePositions[lineIdx++] = positions[j*3+2];
+                }
             }
         }
+        
+        particlesMesh.geometry.attributes.position.needsUpdate = true;
+        linesMesh.geometry.attributes.position.needsUpdate = true;
+        linesMesh.geometry.setDrawRange(0, lineIdx / 3);
+
+        // Interactive mouse perspective pan
+        const localMouseX = globalMouseX - windowHalfX;
+        const localMouseY = globalMouseY - windowHalfY;
+        const targetX = localMouseX * 0.001;
+        const targetY = localMouseY * 0.001;
+        scene.rotation.y += 0.05 * (targetX - scene.rotation.y);
+        scene.rotation.x += 0.05 * (targetY - scene.rotation.x);
+
+        // Parallax effect on hero
+        if (parallaxEl && window.scrollY < window.innerHeight) {
+            parallaxEl.style.transform = `translate(${localMouseX * 0.02}px, ${localMouseY * 0.02}px) translateZ(0)`;
+        }
+
+        renderer.render(scene, camera);
+        animationFrameId = requestAnimationFrame(animate);
     }
-    
-    particlesMesh.geometry.attributes.position.needsUpdate = true;
-    linesMesh.geometry.setAttribute('position', new THREE.Float32BufferAttribute(linePositions, 3));
+    animate();
 
-    // Interactive mouse perspective pan
-    targetX = mouseX * 0.001;
-    targetY = mouseY * 0.001;
-    scene.rotation.y += 0.05 * (targetX - scene.rotation.y);
-    scene.rotation.x += 0.05 * (targetY - scene.rotation.x);
-
-    // Parallax effect on hero
-    const parallaxEl = document.querySelector('.parallax-element');
-    if (parallaxEl && window.scrollY < window.innerHeight) {
-        parallaxEl.style.transform = `translate(${mouseX * 0.02}px, ${mouseY * 0.02}px)`;
-    }
-
-    renderer.render(scene, camera);
+    // Handle Resize (Debounced)
+    let resizeTimeout;
+    window.addEventListener('resize', () => {
+        clearTimeout(resizeTimeout);
+        resizeTimeout = setTimeout(() => {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        }, 150);
+    });
 }
-animate();
-
-// Handle Resize
-window.addEventListener('resize', () => {
-    camera.aspect = window.innerWidth / window.innerHeight;
-    camera.updateProjectionMatrix();
-    renderer.setSize(window.innerWidth, window.innerHeight);
-});
 
 // ---- 2. Typing Effect ----
 const typingTextElement = document.getElementById('typing-text');
@@ -164,68 +182,42 @@ setTimeout(typeEffect, 1000);
 // ---- 3. GSAP Animations & Hyper UI ----
 gsap.registerPlugin(ScrollTrigger);
 
-// Custom Glowing Cursor Engine
-const cursor = document.getElementById('cursor');
-const follower = document.getElementById('cursor-follower');
+// Custom Cursor Logic Removed
 
-if (cursor && follower) {
-    let mouseX = window.innerWidth / 2, mouseY = window.innerHeight / 2;
-    let cursorX = mouseX, cursorY = mouseY;
-    let followerX = mouseX, followerY = mouseY;
-
-    document.documentElement.addEventListener('mousemove', (e) => {
-        mouseX = e.clientX;
-        mouseY = e.clientY;
-    });
-
-    gsap.ticker.add(() => {
-        // Ease calculation for smooth buttery physics
-        cursorX += (mouseX - cursorX) * 0.5;
-        cursorY += (mouseY - cursorY) * 0.5;
-        followerX += (mouseX - followerX) * 0.15;
-        followerY += (mouseY - followerY) * 0.15;
-
-        gsap.set(cursor, { x: cursorX, y: cursorY });
-        gsap.set(follower, { x: followerX, y: followerY });
-    });
-
-    // Cursor shape-shifting over interactables
-    const interactables = document.querySelectorAll('a, button, .project-card, .skill-card');
-    interactables.forEach(el => {
-        el.addEventListener('mouseenter', () => {
-            gsap.to(cursor, { scale: 1.5, duration: 0.3 });
-            gsap.to(follower, { scale: 1.5, borderColor: '#ff003c', backgroundColor: 'rgba(255,0,60,0.1)', duration: 0.3 });
+// Magnetic Buttons Physics
+if (!prefersReducedMotion && window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
+    const magneticBtns = document.querySelectorAll('.magnetic-btn');
+    magneticBtns.forEach(btn => {
+        const xTo = gsap.quickTo(btn, "x", {duration: 0.5, ease: "power2.out"});
+        const yTo = gsap.quickTo(btn, "y", {duration: 0.5, ease: "power2.out"});
+        
+        btn.addEventListener('mousemove', (e) => {
+            const rect = btn.getBoundingClientRect();
+            // Calculate distance from center of button
+            const hx = e.clientX - rect.left - rect.width / 2;
+            const hy = e.clientY - rect.top - rect.height / 2;
+            xTo(hx * 0.3);
+            yTo(hy * 0.3);
         });
-        el.addEventListener('mouseleave', () => {
-            gsap.to(cursor, { scale: 1, duration: 0.3 });
-            gsap.to(follower, { scale: 1, borderColor: 'rgba(0,240,255,0.5)', backgroundColor: 'rgba(0,240,255,0.1)', duration: 0.3 });
+        btn.addEventListener('mouseleave', () => {
+            xTo(0);
+            yTo(0);
         });
     });
 }
-
-// Magnetic Buttons Physics
-const magneticBtns = document.querySelectorAll('.magnetic-btn');
-magneticBtns.forEach(btn => {
-    btn.addEventListener('mousemove', (e) => {
-        const rect = btn.getBoundingClientRect();
-        // Calculate distance from center of button
-        const hx = e.clientX - rect.left - rect.width / 2;
-        const hy = e.clientY - rect.top - rect.height / 2;
-        gsap.to(btn, { x: hx * 0.3, y: hy * 0.3, duration: 0.5, ease: 'power2.out' });
-    });
-    btn.addEventListener('mouseleave', () => {
-        gsap.to(btn, { x: 0, y: 0, duration: 0.5, ease: 'elastic.out(1, 0.3)' });
-    });
-});
 
 // Cinematic Preloader Sequence
 window.addEventListener('load', () => {
     const tl = gsap.timeline();
     
     tl.to('#loader-bar', { width: '100%', duration: 1.5, ease: 'power2.inOut' })
-      .to('#loader-text', { text: "SYSTEM_ONLINE", duration: 0.1, onComplete: () => {
-          document.getElementById('loader-text').classList.add('text-secondary');
-      }})
+      .call(() => {
+          const loaderText = document.getElementById('loader-text');
+          if (loaderText) {
+              loaderText.textContent = "SYSTEM_ONLINE";
+              loaderText.classList.add('text-secondary');
+          }
+      }, null, "+=0.1")
       .to('#preloader', { yPercent: -100, duration: 1, ease: 'power4.inOut', delay: 0.3 })
       .set('body', { overflow: 'auto' }) // Unlock scrolling once loaded
       .from('.hero-stagger', { 
@@ -294,20 +286,23 @@ class TextScramble {
 }
 
 document.addEventListener('DOMContentLoaded', () => {
-    // Reveal animations for general sections
-    const revealElements = document.querySelectorAll('.section-reveal');
-    revealElements.forEach((el) => {
-        gsap.fromTo(el, 
-            { opacity: 0, y: 30 },
-            {
-                scrollTrigger: {
-                    trigger: el,
-                    start: "top 85%",
-                    toggleActions: "play none none none"
-                },
-                opacity: 1, y: 0, duration: 0.8, ease: "power3.out"
-            }
-        );
+    // Reveal animations for general sections (Batched by section)
+    const sections = document.querySelectorAll('section');
+    sections.forEach(section => {
+        const revealElements = section.querySelectorAll('.section-reveal');
+        if (revealElements.length > 0) {
+            gsap.fromTo(revealElements, 
+                { opacity: 0, y: 30 },
+                {
+                    scrollTrigger: {
+                        trigger: section,
+                        start: "top 85%",
+                        once: true
+                    },
+                    opacity: 1, y: 0, duration: 0.8, stagger: 0.1, ease: "power3.out"
+                }
+            );
+        }
     });
 
     // Apply Matrix Scrambler to all section headers
@@ -319,6 +314,7 @@ document.addEventListener('DOMContentLoaded', () => {
         ScrollTrigger.create({
             trigger: el,
             start: "top 90%",
+            once: true,
             onEnter: () => fx.setText(originalText)
         });
     });
@@ -333,7 +329,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 scrollTrigger: {
                     trigger: group,
                     start: "top 80%",
-                    toggleActions: "play none none none"
+                    once: true
                 },
                 y: 0, opacity: 1, duration: 0.6, stagger: 0.15, ease: "back.out(1.7)"
             }
@@ -342,10 +338,15 @@ document.addEventListener('DOMContentLoaded', () => {
 });
 
 // Sync mouse position for CSS Flashlight Overlay
-document.documentElement.addEventListener('mousemove', (e) => {
-    document.documentElement.style.setProperty('--mouse-x', `${e.clientX}px`);
-    document.documentElement.style.setProperty('--mouse-y', `${e.clientY}px`);
-});
+let flashlightFrameId;
+function updateFlashlight() {
+    document.documentElement.style.setProperty('--mouse-x', `${globalMouseX}px`);
+    document.documentElement.style.setProperty('--mouse-y', `${globalMouseY}px`);
+    flashlightFrameId = requestAnimationFrame(updateFlashlight);
+}
+if (!isMobile) {
+    updateFlashlight();
+}
 
 // ---- 5. Navbar Logic ----
 const navbar = document.querySelector('nav');
@@ -383,7 +384,7 @@ if (mobileMenuBtn && navLinksContainer) {
 document.getElementById('year').textContent = new Date().getFullYear();
 
 // ---- 6. VanillaTilt 3D Initialization ----
-if (typeof VanillaTilt !== 'undefined') {
+if (typeof VanillaTilt !== 'undefined' && !isMobile && window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
     VanillaTilt.init(document.querySelectorAll(".project-card"), {
         max: 8, speed: 400, glare: true, "max-glare": 0.2, scale: 1.02
     });
